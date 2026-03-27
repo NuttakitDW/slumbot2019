@@ -10,6 +10,16 @@
 #include <string>
 #include <vector>
 
+// On Windows/MinGW, open() defaults to text mode which corrupts binary files.
+#if defined(__MINGW32__) || defined(__MINGW64__)
+#ifndef O_BINARY
+#define O_BINARY 0
+#endif
+#define SLUMBOT_BINARY O_BINARY
+#else
+#define SLUMBOT_BINARY 0
+#endif
+
 #include "io.h"
 
 using std::string;
@@ -18,7 +28,7 @@ using std::vector;
 // Note that stat() is very slow.  We've replaced the call to stat() with
 // a call to open().
 bool FileExists(const char *filename) {
-  int fd = open(filename, O_RDONLY, 0);
+  int fd = open(filename, O_RDONLY | SLUMBOT_BINARY, 0);
   if (fd == -1) {
     if (errno == ENOENT) {
       // I believe this is what happens when there is no such file
@@ -63,7 +73,7 @@ void Reader::OpenFile(const char *filename) {
   file_size_ = stbuf.st_size;
   remaining_ = file_size_;
 
-  fd_ = open(filename, O_RDONLY, 0);
+  fd_ = open(filename, O_RDONLY | SLUMBOT_BINARY, 0);
   if (fd_ == -1) {
     fprintf(stderr, "Failed to open \"%s\", errno %i\n", filename, errno);
     if (errno == 24) {
@@ -98,7 +108,7 @@ Reader::Reader(const char *filename, long long int file_size) {
   file_size_ = file_size;
   remaining_ = file_size;
 
-  fd_ = open(filename, O_RDONLY, 0);
+  fd_ = open(filename, O_RDONLY | SLUMBOT_BINARY, 0);
   if (fd_ == -1) {
     fprintf(stderr, "Failed to open \"%s\", errno %i\n", filename, errno);
     if (errno == 24) {
@@ -597,15 +607,21 @@ bool Reader::ReadReal(float *f) {
 void Writer::Init(const char *filename, bool modify, int buf_size) {
   filename_ = filename;
   if (modify) {
-    fd_ = open(filename, O_WRONLY, 0666);
+    fd_ = open(filename, O_WRONLY | SLUMBOT_BINARY, 0666);
     if (fd_ < 0 && errno == ENOENT) {
       // If file doesn't exist, open it with creat()
       fd_ = creat(filename, 0666);
+#if defined(__MINGW32__) || defined(__MINGW64__)
+      if (fd_ >= 0) setmode(fd_, O_BINARY);
+#endif
     }
   } else {
     // creat() is supposedly equivalent to passing
     // O_WRONLY|O_CREAT|O_TRUNC to open().
     fd_ = creat(filename, 0666);
+#if defined(__MINGW32__) || defined(__MINGW64__)
+    if (fd_ >= 0) setmode(fd_, O_BINARY);
+#endif
   }
   if (fd_ < 0) {
     // Is this how errors are indicated?
@@ -858,7 +874,7 @@ int Writer::BufPos(void) {
 
 ReadWriter::ReadWriter(const char *filename) {
   filename_ = filename;
-  fd_ = open(filename, O_RDWR, 0666);
+  fd_ = open(filename, O_RDWR | SLUMBOT_BINARY, 0666);
   if (fd_ < 0 && errno == ENOENT) {
     fprintf(stderr, "Can only create a ReadWriter on an existing file\n");
     fprintf(stderr, "Filename: %s\n", filename);
@@ -965,7 +981,11 @@ void RecursivelyDeleteDirectory(const char *dir) {
 
 // Gives read/write/execute permissions to everyone
 void Mkdir(const char *dir) {
+#if defined(__MINGW32__) || defined(__MINGW64__)
+  int ret = mkdir(dir);
+#else
   int ret = mkdir(dir, S_IRWXU | S_IRWXG | S_IRWXO);
+#endif
   if (ret != 0) {
     if (errno == 17) {
       // File or directory by this name already exists.  We'll just assume

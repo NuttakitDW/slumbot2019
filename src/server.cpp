@@ -1,3 +1,16 @@
+#if defined(__MINGW32__) || defined(__MINGW64__)
+// Stub: server functionality requires POSIX sockets, not available on MinGW
+#include "server.h"
+#include "nb_socket_io.h"
+Worker::Worker(Server *) { busy_ = false; }
+void Worker::MainLoop(void) {}
+void Worker::Run(void) {}
+void Worker::Join(void) {}
+Server::Server(int, int) : num_workers_(0), port_(0) {}
+Server::~Server(void) {}
+void Server::SpawnWorkers(void) {}
+void Server::MainLoop(void) {}
+#else
 #include <netdb.h> // gethostbyname(), hostent
 #include <signal.h>
 #include <unistd.h> // gethostname()
@@ -133,3 +146,4 @@ void Server::MainLoop(void) {
     ExecutePeriodicActions();
   }
 }
+#endif // !__MINGW32__ && !__MINGW64__

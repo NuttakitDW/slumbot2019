@@ -2,6 +2,7 @@
 #define _ECFR_H_
 
 #include <memory>
+#include "mingw_compat.h"
 
 class ECFRNode;
 class ECFRThread;

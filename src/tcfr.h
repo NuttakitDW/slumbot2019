@@ -2,6 +2,7 @@
 #define _TCFR_H_
 
 #include <memory>
+#include "mingw_compat.h"
 
 // #include "cfr.h"
 

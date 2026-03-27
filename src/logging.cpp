@@ -18,7 +18,13 @@ string UTCTimestamp(void) {
     struct tm buf;
     char str[26];
     // Annoyingly, asctime_r() adds a newline at the end
+#if defined(__MINGW32__) || defined(__MINGW64__)
+    gmtime_s(&buf, &current_time);
+    asctime_s(str, sizeof(str), &buf);
+    timestamp = str;
+#else
     timestamp = asctime_r(gmtime_r(&current_time, &buf), str);
+#endif
     int sz = timestamp.size();
     if (sz > 0) timestamp.resize(sz - 1);
   }

@@ -18,7 +18,7 @@ HEADS =	src/fast_hash.h src/rand.h src/constants.h src/files.h src/cards.h src/i
 # -Wl,--no-as-needed fixes my problem of undefined reference to
 # pthread_create (and pthread_join).  Comments I found on the web indicate
 # that these flags are a workaround to a gcc bug.
-LIBRARIES = -pthread -Wl,--no-as-needed
+LIBRARIES = -pthread -Wl,--no-as-needed -lws2_32
 
 # For profiling:
 # LDFLAGS = -pg

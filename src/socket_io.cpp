@@ -1,5 +1,30 @@
 // We assume caller is sensitive to alignment issues.
 
+#if defined(__MINGW32__) || defined(__MINGW64__)
+// Stub out socket code on MinGW — not needed for CFR solver
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <string>
+#include "logging.h"
+#include "socket_io.h"
+SocketIO::SocketIO(const char *, int) { valid_ = false; fd_ = -1; }
+SocketIO::SocketIO(int) { valid_ = false; fd_ = -1; }
+SocketIO::~SocketIO(void) {}
+bool SocketIO::WriteInt(int) const { return false; }
+bool SocketIO::WriteDouble(double) const { return false; }
+bool SocketIO::WriteMessage(const std::string &) const { return false; }
+bool SocketIO::ReadNBytes(int, char *) const { return false; }
+bool SocketIO::ReadMessage(std::string *, int) const { return false; }
+bool SocketIO::WriteRaw(const std::string &) const { return false; }
+bool SocketIO::ReadChar(char *) const { return false; }
+bool SocketIO::ReadInt(int *) const { return false; }
+bool SocketIO::ReadDouble(double *) const { return false; }
+bool SocketIO::ReadLine(std::string *) const { return false; }
+bool SocketIO::ReadHTTPLine(std::string *) const { return false; }
+bool SocketIO::WaitForReadable(int) const { return false; }
+int GetListenSocket(int) { return -1; }
+#else
 #include <netdb.h> // gethostbyname(), hostent
 #include <netinet/tcp.h> // TCP_NODELAY
 #include <stdio.h>
@@ -363,3 +388,4 @@ int GetListenSocket(int port) {
 
   return sock;
 }
+#endif // !__MINGW32__ && !__MINGW64__

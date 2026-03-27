@@ -15,6 +15,7 @@
 #include <memory>
 #include <string>
 
+#include "mingw_compat.h"
 #include "betting_abstraction.h"
 #include "betting_abstraction_params.h"
 #include "betting_tree.h"

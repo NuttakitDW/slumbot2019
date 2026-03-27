@@ -3,6 +3,7 @@
 
 #include <memory>
 
+#include "mingw_compat.h"
 #include "mp_ecfr_node.h"
 
 class MPECFRThread;

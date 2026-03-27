@@ -1,6 +1,7 @@
 #ifndef _AGENT_H_
 #define _AGENT_H_
 
+#include "mingw_compat.h"
 #include "betting_trees.h"
 #include "buckets.h"
 #include "cards.h"

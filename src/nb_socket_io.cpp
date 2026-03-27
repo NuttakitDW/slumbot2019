@@ -2,6 +2,23 @@
 // I won't override the writing routines.  I'll just assume that the write buffer is big enough
 // to handle all writes.
 
+#if defined(__MINGW32__) || defined(__MINGW64__)
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <string>
+#include "logging.h"
+#include "nb_socket_io.h"
+#include "socket_io.h"
+NBSocketIO::NBSocketIO(const char *, int) { valid_ = false; fd_ = -1; }
+NBSocketIO::NBSocketIO(int) { valid_ = false; fd_ = -1; }
+bool NBSocketIO::ReadNBytes(int, char *) const { return false; }
+bool NBSocketIO::ReadChar(char *) const { return false; }
+bool NBSocketIO::ReadInt(int *) const { return false; }
+bool NBSocketIO::ReadDouble(double *) const { return false; }
+bool NBSocketIO::ReadMessage(std::string *, int) const { return false; }
+int GetNBListenSocket(int) { return -1; }
+#else
 #include <fcntl.h> // fcntl()
 #include <netdb.h> // gethostbyname(), hostent
 #include <netinet/tcp.h> // TCP_NODELAY
@@ -283,3 +300,4 @@ int GetNBListenSocket(int port) {
 
   return sock;
 }
+#endif // !__MINGW32__ && !__MINGW64__

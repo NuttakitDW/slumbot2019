@@ -1,5 +1,5 @@
-#ifndef _IO_H_
-#define _IO_H_
+#ifndef SLUMBOT_IO_H_
+#define SLUMBOT_IO_H_
 
 #include <memory>
 #include <string>
